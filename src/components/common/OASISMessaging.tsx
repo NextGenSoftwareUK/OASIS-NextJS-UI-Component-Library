@@ -4,6 +4,9 @@ import {
   messagingFromClient, createMessagingView,
   type MessagingController, type MessagingState, type MessagingViewOptions
 } from '@oasisomniverse/web4-api/messaging';
+import { messagingEncryption, type OASISMessagingEncryption } from './messagingEncryption';
+
+export { messagingEncryption, type OASISMessagingEncryption };
 
 /** Structural view of a signed-in `OASISClient` from `@oasisomniverse/web4-api`. */
 export interface OASISClientLike {
@@ -21,10 +24,19 @@ function resolveAvatarId(client?: OASISClientLike | null, avatarId?: string): st
 /**
  * Creates, starts and disposes an offline-first messaging controller for the signed-in avatar
  * (OASIS SSO / HerzID). Share the result between <OASISMessaging> and <OASISChatWidget>.
+ * End-to-end encryption is 'required' unless `encryption` is 'whenAvailable' or 'off' (local tests only).
  */
-export function useOASISMessaging({ client, avatarId }: { client?: OASISClientLike | null; avatarId?: string }): Controller | null {
+export function useOASISMessaging({ client, avatarId, encryption }: {
+  client?: OASISClientLike | null;
+  avatarId?: string;
+  encryption?: OASISMessagingEncryption;
+}): Controller | null {
   const id = resolveAvatarId(client, avatarId);
-  const controller = useMemo(() => (client && id ? (messagingFromClient(client, id) as Controller) : null), [client, id]);
+  const mode = messagingEncryption(encryption);
+  const controller = useMemo(
+    () => (client && id ? (messagingFromClient(client, id, { encryption: mode }) as Controller) : null),
+    [client, id, mode]
+  );
   useEffect(() => {
     if (!controller) return undefined;
     void controller.start();
@@ -33,7 +45,7 @@ export function useOASISMessaging({ client, avatarId }: { client?: OASISClientLi
   return controller;
 }
 
-const EMPTY_STATE: MessagingState = { connection: 'offline', conversations: [], messages: {}, typing: {}, pendingCount: 0 };
+const EMPTY_STATE: MessagingState = { connection: 'offline', conversations: [], messages: {}, typing: {}, pendingCount: 0, authRequired: false };
 
 /** Live messaging state (conversations, messages, connection, pending count) for custom UIs. */
 export function useOASISMessagingState(controller: MessagingController | null): MessagingState {
@@ -49,12 +61,18 @@ export interface OASISMessagingProps extends MessagingViewOptions {
   client?: OASISClientLike | null;
   controller?: MessagingController | null;
   avatarId?: string;
+  /**
+   * End-to-end encryption of the controller this component creates: 'required' (default) never sends plain text,
+   * 'whenAvailable' sends plain text to recipients without a device key, 'off' is for local tests only.
+   * A shared `controller` keeps its own mode.
+   */
+  encryption?: OASISMessagingEncryption;
   style?: React.CSSProperties;
 }
 
 /** Complete chat: conversations, groups, receipts, typing, offline banner. Saved locally, sent when back online. */
-export function OASISMessaging({ client, avatarId, controller: shared, theme = 'oasis', resolveName, initialConversationId, allowNewConversations, placeholder, style }: OASISMessagingProps) {
-  const own = useOASISMessaging({ client: shared ? null : client, avatarId });
+export function OASISMessaging({ client, avatarId, controller: shared, encryption, theme = 'oasis', resolveName, initialConversationId, allowNewConversations, placeholder, style }: OASISMessagingProps) {
+  const own = useOASISMessaging({ client: shared ? null : client, avatarId, encryption });
   const controller = shared || own;
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {

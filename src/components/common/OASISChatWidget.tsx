@@ -2,19 +2,22 @@
 import React, { useState } from 'react';
 import type { MessagingViewOptions } from '@oasisomniverse/web4-api/messaging';
 import { OASISMessaging, useOASISMessaging, useOASISMessagingState, type OASISClientLike } from './OASISMessaging';
+import type { OASISMessagingEncryption } from './messagingEncryption';
 
 export interface OASISChatWidgetProps extends Pick<MessagingViewOptions, 'theme' | 'resolveName'> {
   client?: OASISClientLike | null;
   avatarId?: string;
+  /** End-to-end encryption: 'required' (default), 'whenAvailable', or 'off' (local tests only). */
+  encryption?: OASISMessagingEncryption;
   position?: 'bottom-right' | 'bottom-left';
   defaultOpen?: boolean;
   style?: React.CSSProperties;
 }
 
 /** Floating chat button with an unread badge that opens <OASISMessaging>. */
-export function OASISChatWidget({ client, avatarId, position = 'bottom-right', defaultOpen = false, theme = 'oasis', resolveName, style }: OASISChatWidgetProps) {
+export function OASISChatWidget({ client, avatarId, encryption, position = 'bottom-right', defaultOpen = false, theme = 'oasis', resolveName, style }: OASISChatWidgetProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const controller = useOASISMessaging({ client, avatarId });
+  const controller = useOASISMessaging({ client, avatarId, encryption });
   const unread = useOASISMessagingState(controller).conversations.reduce((n, c) => n + c.unreadCount, 0);
   if (!controller) return null;
   const side = position === 'bottom-left' ? { left: 16 } : { right: 16 };
