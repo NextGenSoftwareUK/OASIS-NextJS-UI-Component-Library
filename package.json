@@ -20,10 +20,19 @@
     "next": ">=14.0.0",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0",
-    "@oasisomniverse/web4-api": ">=2.1.0"
+    "@oasisomniverse/web4-api": ">=2.2.0"
   },
   "publishConfig": {
     "access": "public"
   },
-  "scripts": {}
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@oasisomniverse/web4-api": "2.2.0",
+    "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vitest": "5.1.2"
+  }
 }
