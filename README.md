@@ -1,5 +1,7 @@
 # @oasisomniverse/nextjs — OASIS Next.js UI Component Library
 
+> **Which server receives your users' passwords:** unless you say otherwise, these components use our public live server, `https://api.web4.oasisomniverse.one`. For dev, staging or your own OASIS, always pass `apiUrl` to each component.
+
 The Next.js UI component library for the [OASIS Platform](https://oasisomniverse.one). 126 components covering avatar SSO, karma, NFTs, quests, map, seeds, messaging, OApps, providers and more — built for Next.js App Router and Pages Router, with full SSR/SSG support.
 
 [![npm](https://img.shields.io/npm/v/@oasisomniverse/nextjs)](https://www.npmjs.com/package/@oasisomniverse/nextjs)
